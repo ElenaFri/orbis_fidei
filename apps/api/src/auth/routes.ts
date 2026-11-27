@@ -22,7 +22,7 @@ function clearRefreshCookie(reply: FastifyReply): void {
   reply.clearCookie(REFRESH_COOKIE_NAME, { path: REFRESH_COOKIE_PATH });
 }
 
-export async function registerAuthRoutes(app: FastifyInstance): Promise<void> {
+export function registerAuthRoutes(app: FastifyInstance): void {
   app.post(
     '/auth/register',
     { config: { rateLimit: { max: 5, timeWindow: '1 minute' } } },
@@ -94,7 +94,7 @@ export async function registerAuthRoutes(app: FastifyInstance): Promise<void> {
     },
   );
 
-  app.post('/auth/logout', async (_request, reply) => {
+  app.post('/auth/logout', (_request, reply) => {
     clearRefreshCookie(reply);
     return reply.code(204).send();
   });

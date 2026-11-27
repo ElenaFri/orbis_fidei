@@ -239,7 +239,12 @@ onMounted(loadArticle);
         {{ t('admin.archive') }}
       </button>
 
-      <section class="editable-section" @click="startEdit('slug')">
+      <section
+        class="editable-section"
+        tabindex="0"
+        @click="startEdit('slug')"
+        @keydown.enter="startEdit('slug')"
+      >
         <h2>{{ t('admin.slug') }}</h2>
         <label v-if="editingField === 'slug'" class="sr-only" for="detail-slug">{{
           t('admin.slug')
@@ -255,7 +260,12 @@ onMounted(loadArticle);
         <p v-else>{{ form.slug }}</p>
       </section>
 
-      <section class="editable-section" @click="startEdit('title')">
+      <section
+        class="editable-section"
+        tabindex="0"
+        @click="startEdit('title')"
+        @keydown.enter="startEdit('title')"
+      >
         <h2>{{ t('admin.title') }}</h2>
         <label v-if="editingField === 'title'" class="sr-only" for="detail-title">{{
           t('admin.title')
@@ -270,7 +280,12 @@ onMounted(loadArticle);
         <p v-else>{{ form.title }}</p>
       </section>
 
-      <section class="editable-section" @click="startEdit('summary')">
+      <section
+        class="editable-section"
+        tabindex="0"
+        @click="startEdit('summary')"
+        @keydown.enter="startEdit('summary')"
+      >
         <h2>{{ t('admin.summary') }}</h2>
         <label v-if="editingField === 'summary'" class="sr-only" for="detail-summary">{{
           t('admin.summary')
@@ -286,7 +301,12 @@ onMounted(loadArticle);
         <p v-else>{{ form.summary }}</p>
       </section>
 
-      <section class="editable-section" @click="startEdit('analysis')">
+      <section
+        class="editable-section"
+        tabindex="0"
+        @click="startEdit('analysis')"
+        @keydown.enter="startEdit('analysis')"
+      >
         <h2>{{ t('admin.analysis') }}</h2>
         <label v-if="editingField === 'analysis'" class="sr-only" for="detail-analysis">{{
           t('admin.analysis')
@@ -302,9 +322,14 @@ onMounted(loadArticle);
         <p v-else>{{ form.analysis }}</p>
       </section>
 
-      <section class="editable-section" @click="startEdit('categories')">
+      <section
+        class="editable-section"
+        tabindex="0"
+        @click="startEdit('categories')"
+        @keydown.enter="startEdit('categories')"
+      >
         <h2>{{ t('admin.categories') }}</h2>
-        <div v-if="editingField === 'categories'" @click.stop>
+        <div v-if="editingField === 'categories'" @click.stop @keydown.stop>
           <div class="checkbox-group">
             <label v-for="cat in categories" :key="cat.id" class="checkbox-label">
               <input

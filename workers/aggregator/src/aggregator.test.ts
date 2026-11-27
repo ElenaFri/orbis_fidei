@@ -25,7 +25,7 @@ function createDependencies(overrides: Partial<AggregatorDependencies> = {}) {
         update: vi.fn(async () => undefined),
       },
       sourceItem: {
-        findFirst: vi.fn(async () => null),
+        findMany: vi.fn(() => Promise.resolve([] as Array<Record<string, unknown>>)),
         create: vi.fn(async ({ data }: { data: Record<string, unknown> }) => {
           const result = { id: `item_${itemId++}`, ...data };
           items.push(result);
@@ -95,9 +95,9 @@ describe('aggregateSource', () => {
     const { dependencies, items, queued } = createDependencies({
       fetcher: vi.fn(async () => new Response(xml, { status: 200 }) as unknown as Response),
     });
-    vi.mocked(dependencies.prisma.sourceItem.findFirst).mockResolvedValue({
-      id: 'existing',
-    } as never);
+    vi.mocked(dependencies.prisma.sourceItem.findMany).mockResolvedValue([
+      { originalUrl: 'https://example.com/news', contentHash: 'any' },
+    ] as never);
 
     const result = await aggregateSource(source, dependencies);
 

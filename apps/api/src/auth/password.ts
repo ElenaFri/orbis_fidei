@@ -8,7 +8,7 @@ const ARGON2_OPTIONS = {
   parallelism: 1,
 } as const;
 
-export async function hashPassword(plain: string): Promise<string> {
+export function hashPassword(plain: string): Promise<string> {
   return hash(plain, ARGON2_OPTIONS);
 }
 

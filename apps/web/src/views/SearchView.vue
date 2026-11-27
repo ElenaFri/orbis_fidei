@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { AdminCategory, AdminSource, PublicArticleListItem } from '@orbis-fidei/types';
-import { ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import ArticleCard from '@/components/ArticleCard.vue';
@@ -50,7 +50,7 @@ async function search() {
   }
 }
 
-void loadFilters();
+onMounted(loadFilters);
 </script>
 
 <template>

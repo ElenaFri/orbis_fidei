@@ -15,30 +15,33 @@ export function createFakeCrud<T extends { id: string }>(
   uniqueField?: keyof T,
 ) {
   return {
-    findMany: vi.fn(async () => [...store.values()]),
-    findUnique: vi.fn(async ({ where }: { where: Record<string, unknown> }) => {
-      if (where.id) return store.get(where.id as string) ?? null;
+    findMany: vi.fn(() => Promise.resolve([...store.values()])),
+    findUnique: vi.fn(({ where }: { where: Record<string, unknown> }) => {
+      if (where.id) return Promise.resolve(store.get(where.id as string) ?? null);
       if (uniqueField) {
         const value = where[uniqueField as string];
         if (value !== undefined) {
-          return [...store.values()].find((item) => item[uniqueField] === value) ?? null;
+          return Promise.resolve(
+            [...store.values()].find((item) => item[uniqueField] === value) ?? null,
+          );
         }
       }
-      return null;
+      return Promise.resolve(null);
     }),
-    create: vi.fn(async ({ data }: { data: Omit<T, 'id'> }) => {
+    create: vi.fn(({ data }: { data: Omit<T, 'id'> }) => {
       const record = { id: generateId(), ...data } as T;
       store.set(record.id, record);
-      return record;
+      return Promise.resolve(record);
     }),
-    update: vi.fn(async ({ where, data }: { where: { id: string }; data: Partial<T> }) => {
+    update: vi.fn(({ where, data }: { where: { id: string }; data: Partial<T> }) => {
       const record = store.get(where.id);
       if (!record) throw new Error('not found');
       Object.assign(record, data);
-      return record;
+      return Promise.resolve(record);
     }),
-    delete: vi.fn(async ({ where }: { where: { id: string } }) => {
+    delete: vi.fn(({ where }: { where: { id: string } }) => {
       store.delete(where.id);
+      return Promise.resolve();
     }),
   };
 }

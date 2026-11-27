@@ -4,8 +4,8 @@ import type { FastifyInstance } from 'fastify';
 import { requireAuth } from '../auth/plugin.js';
 import * as commentService from './service.js';
 
-export async function registerCommentRoutes(app: FastifyInstance): Promise<void> {
-  app.get<{ Params: { articleId: string } }>('/articles/:articleId/comments', async (request) =>
+export function registerCommentRoutes(app: FastifyInstance): void {
+  app.get<{ Params: { articleId: string } }>('/articles/:articleId/comments', (request) =>
     commentService.listComments(request.params.articleId),
   );
 

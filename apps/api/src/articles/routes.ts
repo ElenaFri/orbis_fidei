@@ -8,12 +8,12 @@ import * as articleService from './service.js';
 
 const translationQueue = createQueue(QUEUES.TRANSLATION, createRedisConnection(config.REDIS_URL));
 
-export async function registerArticleRoutes(app: FastifyInstance): Promise<void> {
+export function registerArticleRoutes(app: FastifyInstance): void {
   app.addHook('onClose', async () => {
     await translationQueue.close();
   });
 
-  app.get('/admin/articles', { preHandler: requirePermission('article.read') }, async () =>
+  app.get('/admin/articles', { preHandler: requirePermission('article.read') }, () =>
     articleService.listArticles(),
   );
 

@@ -50,6 +50,12 @@ vi.mock('@orbis-fidei/database', () => {
         async ({ where }: { where: { slug?: string } }) =>
           articles.find((a) => a.slug === where.slug) ?? null,
       ),
+      findMany: vi.fn(({ where }: { where?: { slug?: { startsWith?: string } } } = {}) => {
+        const prefix = where?.slug?.startsWith;
+        return Promise.resolve(
+          articles.filter((a) => (prefix ? (a.slug?.startsWith(prefix) ?? false) : true)),
+        );
+      }),
       create: vi.fn(
         async ({
           data,

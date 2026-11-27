@@ -18,15 +18,15 @@ export function createFakeCommentPrisma(
   _includeReplies = true,
 ) {
   return {
-    editorialAction: { create: vi.fn(async () => undefined) },
+    editorialAction: { create: vi.fn(() => Promise.resolve(undefined)) },
     article: {
-      findUnique: vi.fn(
-        async ({ where }: { where: { id: string } }) => articles.get(where.id) ?? null,
+      findUnique: vi.fn(({ where }: { where: { id: string } }) =>
+        Promise.resolve(articles.get(where.id) ?? null),
       ),
     },
     comment: {
       findMany: vi.fn(
-        async ({
+        ({
           where,
         }: {
           where?: {
@@ -45,14 +45,14 @@ export function createFakeCommentPrisma(
           if (where?.status) {
             list = list.filter((c) => c.status === where.status);
           }
-          return list;
+          return Promise.resolve(list);
         },
       ),
-      findUnique: vi.fn(
-        async ({ where }: { where: { id: string } }) => comments.get(where.id) ?? null,
+      findUnique: vi.fn(({ where }: { where: { id: string } }) =>
+        Promise.resolve(comments.get(where.id) ?? null),
       ),
       create: vi.fn(
-        async ({
+        ({
           data,
         }: {
           data: { articleId: string; authorId: string; content: string; parentId?: string };
@@ -68,26 +68,28 @@ export function createFakeCommentPrisma(
             author: { displayName: 'Jane Doe' },
           };
           comments.set(comment.id, comment);
-          return comment;
+          return Promise.resolve(comment);
         },
       ),
       update: vi.fn(
-        async ({ where, data }: { where: { id: string }; data: Partial<FakeCommentRecord> }) => {
+        ({ where, data }: { where: { id: string }; data: Partial<FakeCommentRecord> }) => {
           const comment = comments.get(where.id);
           if (!comment) throw new Error('not found');
           Object.assign(comment, data);
-          return comment;
+          return Promise.resolve(comment);
         },
       ),
-      delete: vi.fn(async ({ where }: { where: { id: string } }) => {
+      delete: vi.fn(({ where }: { where: { id: string } }) => {
         comments.delete(where.id);
+        return Promise.resolve();
       }),
-      deleteMany: vi.fn(async ({ where }: { where: { parentId: string } }) => {
+      deleteMany: vi.fn(({ where }: { where: { parentId: string } }) => {
         for (const [id, c] of comments.entries()) {
           if (c.parentId === where.parentId) {
             comments.delete(id);
           }
         }
+        return Promise.resolve();
       }),
     },
   };

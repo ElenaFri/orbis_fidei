@@ -1,16 +1,16 @@
 import type { ArticleContent, Language, TranslationProvider } from './translator.js';
 
 export class FakeTranslationProvider implements TranslationProvider {
-  async translate(
+  translate(
     content: ArticleContent,
     sourceLang: Language,
     targetLang: Language,
   ): Promise<ArticleContent> {
-    return {
+    return Promise.resolve({
       title: `[${targetLang}] ${content.title}`,
       summary: `[${targetLang}] ${content.summary}`,
       analysis: `[${targetLang}] ${content.analysis}`,
-    };
+    });
   }
 }
 

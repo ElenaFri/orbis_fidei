@@ -4,8 +4,8 @@ import type { FastifyInstance } from 'fastify';
 import { requirePermission } from '../auth/plugin.js';
 import * as categoryService from './service.js';
 
-export async function registerCategoryRoutes(app: FastifyInstance): Promise<void> {
-  app.get('/admin/categories', { preHandler: requirePermission('category.manage') }, async () =>
+export function registerCategoryRoutes(app: FastifyInstance): void {
+  app.get('/admin/categories', { preHandler: requirePermission('category.manage') }, () =>
     categoryService.listCategories(),
   );
 

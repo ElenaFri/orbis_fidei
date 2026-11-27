@@ -129,34 +129,64 @@ export async function aggregateSource(
     const parsed = await parser.parseString(feed.body);
     itemsFound = parsed.items.length;
 
-    for (const item of parsed.items) {
+    // Déduplication intra-flux (par URL et par empreinte de contenu) réalisée en
+    // mémoire, afin d'éviter une requête de contrôle séquentielle par item.
+    const seen = new Set<string>();
+    const candidates = parsed.items.flatMap((item) => {
       const originalUrl = item.link?.trim();
-      if (!originalUrl || !item.title?.trim()) continue;
+      const title = item.title?.trim();
+      if (!originalUrl || !title) return [];
 
       const originalContent = (item.contentSnippet || item.content || item.summary || '').trim();
-      const contentHash = hashContent(`${item.title.trim()}\n${originalContent}`);
-      const existing = await dependencies.prisma.sourceItem.findFirst({
-        where: { OR: [{ originalUrl }, { contentHash }] },
-        select: { id: true },
-      });
-      if (existing) continue;
+      const contentHash = hashContent(`${title}\n${originalContent}`);
+      if (seen.has(originalUrl) || seen.has(contentHash)) return [];
+      seen.add(originalUrl);
+      seen.add(contentHash);
+      return [{ item, originalUrl, title, originalContent, contentHash }];
+    });
 
-      const sourceItem = await dependencies.prisma.sourceItem.create({
-        data: {
-          sourceId: source.id,
-          originalUrl,
-          originalTitle: item.title.trim(),
-          originalContent,
-          originalLanguage: source.language,
-          publishedAt: parseDate(item.isoDate || item.pubDate),
-          contentHash,
-          rawData: item as unknown as object,
-        },
-        select: { id: true },
-      });
-      itemsNew += 1;
-      await dependencies.analysisQueue.add(QUEUES.ANALYSIS, { sourceItemId: sourceItem.id });
-    }
+    // Une seule requête pour connaître les items déjà présents en base.
+    const existing = candidates.length
+      ? await dependencies.prisma.sourceItem.findMany({
+          where: {
+            OR: candidates.flatMap((candidate) => [
+              { originalUrl: candidate.originalUrl },
+              { contentHash: candidate.contentHash },
+            ]),
+          },
+          select: { originalUrl: true, contentHash: true },
+        })
+      : [];
+    const existingUrls = new Set(existing.map((item) => item.originalUrl));
+    const existingHashes = new Set(existing.map((item) => item.contentHash));
+    const newItems = candidates.filter(
+      (candidate) =>
+        !existingUrls.has(candidate.originalUrl) && !existingHashes.has(candidate.contentHash),
+    );
+
+    const createdItems = await Promise.all(
+      newItems.map((candidate) =>
+        dependencies.prisma.sourceItem.create({
+          data: {
+            sourceId: source.id,
+            originalUrl: candidate.originalUrl,
+            originalTitle: candidate.title,
+            originalContent: candidate.originalContent,
+            originalLanguage: source.language,
+            publishedAt: parseDate(candidate.item.isoDate || candidate.item.pubDate),
+            contentHash: candidate.contentHash,
+            rawData: candidate.item as unknown as object,
+          },
+          select: { id: true },
+        }),
+      ),
+    );
+    itemsNew = createdItems.length;
+    await Promise.all(
+      createdItems.map((sourceItem) =>
+        dependencies.analysisQueue.add(QUEUES.ANALYSIS, { sourceItemId: sourceItem.id }),
+      ),
+    );
 
     await dependencies.prisma.aggregationJob.update({
       where: { id: job.id },

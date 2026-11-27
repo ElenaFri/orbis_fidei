@@ -1,5 +1,5 @@
 import fp from 'fastify-plugin';
-import type { FastifyPluginAsync, FastifyRequest, FastifyReply } from 'fastify';
+import type { FastifyPluginCallback, FastifyRequest, FastifyReply } from 'fastify';
 
 import { verifyAccessToken } from './tokens.js';
 
@@ -21,24 +21,27 @@ function extractBearerToken(request: FastifyRequest): string | null {
   return header.slice('Bearer '.length).trim();
 }
 
-const authPlugin: FastifyPluginAsync = async (app) => {
+const authPlugin: FastifyPluginCallback = (app, _opts, done) => {
   app.decorateRequest('currentUser', null);
 
-  app.addHook('onRequest', async (request) => {
+  app.addHook('onRequest', (request, _reply, next) => {
     const token = extractBearerToken(request);
-    if (!token) return;
-
-    try {
-      const payload = verifyAccessToken(token);
-      request.currentUser = {
-        id: payload.sub,
-        email: payload.email,
-        permissions: payload.permissions,
-      };
-    } catch {
-      request.currentUser = null;
+    if (token) {
+      try {
+        const payload = verifyAccessToken(token);
+        request.currentUser = {
+          id: payload.sub,
+          email: payload.email,
+          permissions: payload.permissions,
+        };
+      } catch {
+        request.currentUser = null;
+      }
     }
+    next();
   });
+
+  done();
 };
 
 export default fp(authPlugin, { name: 'auth' });

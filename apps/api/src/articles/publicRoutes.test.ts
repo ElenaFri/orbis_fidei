@@ -155,10 +155,19 @@ describe('public article routes', () => {
     expect(response.json().page).toBe(1);
   });
 
-  it('rejects an invalid language', async () => {
+  it.each([
+    { name: 'an invalid language on the list endpoint', url: '/articles?lang=XX', status: 400 },
+    { name: 'an invalid page query parameter', url: '/articles?page=0', status: 400 },
+    { name: 'an unknown or unpublished slug', url: '/articles/unknown?lang=FR', status: 404 },
+    {
+      name: 'an invalid language on the detail endpoint',
+      url: '/articles/mon-article?lang=INVALID',
+      status: 400,
+    },
+  ])('responds with $status for $name', async ({ url, status }) => {
     const app = await buildTestApp();
-    const response = await app.inject({ method: 'GET', url: '/articles?lang=XX' });
-    expect(response.statusCode).toBe(400);
+    const response = await app.inject({ method: 'GET', url });
+    expect(response.statusCode).toBe(status);
   });
 
   it('returns a published article by slug', async () => {
@@ -173,23 +182,5 @@ describe('public article routes', () => {
     expect(response.json().sourceUrl).toBe(
       'https://vaticannews.va/fr/pape/news/2026-09/actualite.html',
     );
-  });
-
-  it('returns 404 for an unknown or unpublished slug', async () => {
-    const app = await buildTestApp();
-    const response = await app.inject({ method: 'GET', url: '/articles/unknown?lang=FR' });
-    expect(response.statusCode).toBe(404);
-  });
-
-  it('rejects an invalid page query parameter', async () => {
-    const app = await buildTestApp();
-    const response = await app.inject({ method: 'GET', url: '/articles?page=0' });
-    expect(response.statusCode).toBe(400);
-  });
-
-  it('rejects an invalid language in detail query', async () => {
-    const app = await buildTestApp();
-    const response = await app.inject({ method: 'GET', url: '/articles/mon-article?lang=INVALID' });
-    expect(response.statusCode).toBe(400);
   });
 });

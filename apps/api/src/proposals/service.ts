@@ -48,9 +48,14 @@ export async function acceptProposal(id: string, reviewerId: string) {
   const baseSlug = slugify(title);
 
   return prisma.$transaction(async (transaction) => {
+    const existingSlugs = await transaction.article.findMany({
+      where: { slug: { startsWith: baseSlug } },
+      select: { slug: true },
+    });
+    const takenSlugs = new Set(existingSlugs.map((article) => article.slug));
     let slug = baseSlug;
     let counter = 1;
-    while (await transaction.article.findUnique({ where: { slug } })) {
+    while (takenSlugs.has(slug)) {
       counter += 1;
       slug = `${baseSlug}-${counter}`;
     }

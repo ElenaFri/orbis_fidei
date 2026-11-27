@@ -26,9 +26,9 @@ const JSON_SCHEMA = {
 } as const;
 
 export class FakeAIProvider implements AIProvider {
-  async analyze(item: SourceItemForAnalysis): Promise<AnalysisResult> {
+  analyze(item: SourceItemForAnalysis): Promise<AnalysisResult> {
     const content = item.originalContent.trim();
-    return {
+    return Promise.resolve({
       language: item.originalLanguage,
       suggestedTitle: item.originalTitle,
       suggestedSummary: content.slice(0, 500) || item.originalTitle,
@@ -37,7 +37,7 @@ export class FakeAIProvider implements AIProvider {
       importanceScore: 0.5,
       importanceLevel: 'MEDIUM',
       importanceReason: 'Default fake-provider assessment.',
-    };
+    });
   }
 }
 

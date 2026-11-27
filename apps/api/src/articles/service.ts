@@ -66,13 +66,15 @@ export async function updateArticle(id: string, input: ArticleUpdateInput) {
   }
 
   if (input.translations) {
-    for (const translation of input.translations) {
-      await prisma.articleTranslation.upsert({
-        where: { articleId_language: { articleId: id, language: translation.language } },
-        update: translation,
-        create: { ...translation, articleId: id },
-      });
-    }
+    await Promise.all(
+      input.translations.map((translation) =>
+        prisma.articleTranslation.upsert({
+          where: { articleId_language: { articleId: id, language: translation.language } },
+          update: translation,
+          create: { ...translation, articleId: id },
+        }),
+      ),
+    );
   }
 
   if (input.categoryIds) {

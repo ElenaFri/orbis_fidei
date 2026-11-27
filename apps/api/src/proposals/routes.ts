@@ -3,8 +3,8 @@ import type { FastifyInstance } from 'fastify';
 import { requirePermission } from '../auth/plugin.js';
 import * as proposalService from './service.js';
 
-export async function registerProposalRoutes(app: FastifyInstance): Promise<void> {
-  app.get('/admin/suggestions', { preHandler: requirePermission('proposal.review') }, async () =>
+export function registerProposalRoutes(app: FastifyInstance): void {
+  app.get('/admin/suggestions', { preHandler: requirePermission('proposal.review') }, () =>
     proposalService.listPendingProposals(),
   );
 

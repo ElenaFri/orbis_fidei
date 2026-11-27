@@ -42,7 +42,7 @@ function toSummary(
   };
 }
 
-export async function registerPublicArticleRoutes(app: FastifyInstance): Promise<void> {
+export function registerPublicArticleRoutes(app: FastifyInstance): void {
   app.get('/articles', async (request, reply) => {
     const parsed = ListQuerySchema.safeParse(request.query);
     if (!parsed.success) {

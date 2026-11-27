@@ -2,7 +2,7 @@ import Fastify, { type FastifyInstance } from 'fastify';
 
 import { setTestEnv } from './env.js';
 
-export type RouteRegistrar = (app: FastifyInstance) => Promise<void>;
+export type RouteRegistrar = (app: FastifyInstance) => void;
 
 /**
  * Builds a minimal Fastify app (auth plugin + one route registrar) for a domain's

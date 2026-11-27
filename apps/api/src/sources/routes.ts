@@ -4,8 +4,8 @@ import type { FastifyInstance } from 'fastify';
 import { requirePermission } from '../auth/plugin.js';
 import * as sourceService from './service.js';
 
-export async function registerSourceRoutes(app: FastifyInstance): Promise<void> {
-  app.get('/admin/sources', { preHandler: requirePermission('source.manage') }, async () =>
+export function registerSourceRoutes(app: FastifyInstance): void {
+  app.get('/admin/sources', { preHandler: requirePermission('source.manage') }, () =>
     sourceService.listSources(),
   );
 

@@ -9,12 +9,12 @@ const UpdateUserSchema = z.object({
   isActive: z.boolean().optional(),
 });
 
-export async function registerUserRoutes(app: FastifyInstance): Promise<void> {
-  app.get('/admin/users', { preHandler: requirePermission('user.manage') }, async () =>
+export function registerUserRoutes(app: FastifyInstance): void {
+  app.get('/admin/users', { preHandler: requirePermission('user.manage') }, () =>
     userService.listUsers(),
   );
 
-  app.get('/admin/roles', { preHandler: requirePermission('user.manage') }, async () =>
+  app.get('/admin/roles', { preHandler: requirePermission('user.manage') }, () =>
     userService.listRoles(),
   );
 

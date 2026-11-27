@@ -107,9 +107,7 @@ async function deleteCommentAndDescendants(commentId: string): Promise<void> {
     where: { parentId: commentId },
     select: { id: true },
   });
-  for (const child of children) {
-    await deleteCommentAndDescendants(child.id);
-  }
+  await Promise.all(children.map((child) => deleteCommentAndDescendants(child.id)));
   await prisma.comment.delete({ where: { id: commentId } });
 }
 
